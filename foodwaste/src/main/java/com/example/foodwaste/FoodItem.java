@@ -5,22 +5,28 @@ import java.time.LocalDate;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "food_items")
 public class FoodItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
+    @Column(nullable = false)
     private String name;
+
     private String category;
 
     private double quantity;
+
     private String unit;
 
-    private double wastedQuantity;
-    private double donatedQuantity;
+    private double wastedQuantity = 0.0;
+
+    private double donatedQuantity = 0.0;
 
     private LocalDate purchaseDate;
+
     private LocalDate expiryDate;
 
     private String status = "ACTIVE";
@@ -32,7 +38,7 @@ public class FoodItem {
     public FoodItem() {
     }
 
-    // Getter and Setter for id
+    // ID
     public long getId() {
         return id;
     }
@@ -41,7 +47,7 @@ public class FoodItem {
         this.id = id;
     }
 
-    // Getter and Setter for name
+    // Name
     public String getName() {
         return name;
     }
@@ -50,7 +56,7 @@ public class FoodItem {
         this.name = name;
     }
 
-    // Getter and Setter for category
+    // Category
     public String getCategory() {
         return category;
     }
@@ -59,7 +65,7 @@ public class FoodItem {
         this.category = category;
     }
 
-    // Getter and Setter for quantity
+    // Quantity
     public double getQuantity() {
         return quantity;
     }
@@ -68,7 +74,7 @@ public class FoodItem {
         this.quantity = quantity;
     }
 
-    // Getter and Setter for unit
+    // Unit
     public String getUnit() {
         return unit;
     }
@@ -77,7 +83,7 @@ public class FoodItem {
         this.unit = unit;
     }
 
-    // Getter and Setter for wastedQuantity
+    // Wasted Quantity
     public double getWastedQuantity() {
         return wastedQuantity;
     }
@@ -86,7 +92,7 @@ public class FoodItem {
         this.wastedQuantity = wastedQuantity;
     }
 
-    // Getter and Setter for donatedQuantity
+    // Donated Quantity
     public double getDonatedQuantity() {
         return donatedQuantity;
     }
@@ -95,7 +101,7 @@ public class FoodItem {
         this.donatedQuantity = donatedQuantity;
     }
 
-    // Getter and Setter for purchaseDate
+    // Purchase Date
     public LocalDate getPurchaseDate() {
         return purchaseDate;
     }
@@ -104,7 +110,7 @@ public class FoodItem {
         this.purchaseDate = purchaseDate;
     }
 
-    // Getter and Setter for expiryDate
+    // Expiry Date
     public LocalDate getExpiryDate() {
         return expiryDate;
     }
@@ -113,7 +119,7 @@ public class FoodItem {
         this.expiryDate = expiryDate;
     }
 
-    // Getter and Setter for status
+    // Status
     public String getStatus() {
         return status;
     }
@@ -122,7 +128,7 @@ public class FoodItem {
         this.status = status;
     }
 
-    // Getter and Setter for expiryStatus
+    // Expiry Status
     public String getExpiryStatus() {
         return expiryStatus;
     }

@@ -2,6 +2,7 @@
 package com.example.foodwaste;
 
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -17,6 +18,32 @@ public class FoodItemService {
 
     // Add a food item
     public FoodItem addItem(FoodItem item) {
+
+        if (item.getName() == null || item.getName().isBlank()) {
+            throw new IllegalArgumentException("Food name is required");
+        }
+
+        if (item.getQuantity() <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero");
+        }
+
+        if (item.getWastedQuantity() < 0 ||
+                item.getDonatedQuantity() < 0) {
+            throw new IllegalArgumentException(
+                    "Wasted and donated quantities cannot be negative");
+        }
+
+        if (item.getWastedQuantity() + item.getDonatedQuantity()
+                > item.getQuantity()) {
+            throw new IllegalArgumentException(
+                    "Wasted and donated quantities cannot exceed total quantity");
+        }
+
+        if (item.getStatus() == null || item.getStatus().isBlank()) {
+            item.setStatus("ACTIVE");
+        }
+
         return repository.save(item);
     }
 
@@ -27,17 +54,36 @@ public class FoodItemService {
 
     // Delete a food item
     public void deleteItem(Long id) {
+
         if (!repository.existsById(id)) {
             throw new RuntimeException("Food item not found");
         }
+
         repository.deleteById(id);
     }
 
     // Update a food item
     public FoodItem updateItem(Long id, FoodItem updatedItem) {
+
         FoodItem item = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Food item not found"));
+
+        if (updatedItem.getName() == null ||
+                updatedItem.getName().isBlank()) {
+            throw new IllegalArgumentException("Food name is required");
+        }
+
+        if (updatedItem.getQuantity() <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero");
+        }
+
+        if (item.getWastedQuantity() + item.getDonatedQuantity()
+                > updatedItem.getQuantity()) {
+            throw new IllegalArgumentException(
+                    "New quantity cannot be less than wasted and donated quantities");
+        }
 
         item.setName(updatedItem.getName());
         item.setCategory(updatedItem.getCategory());
@@ -51,6 +97,7 @@ public class FoodItemService {
 
     // Update food item status
     public FoodItem updateStatus(Long id, String status) {
+
         FoodItem item = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Food item not found"));
@@ -63,41 +110,49 @@ public class FoodItemService {
         }
 
         item.setStatus(status.toUpperCase());
+
         return repository.save(item);
     }
 
     // Update wasted quantity
     public FoodItem updateWastedQuantity(Long id, double quantity) {
+
         FoodItem item = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Food item not found"));
 
-        if (quantity < 0 || quantity > item.getQuantity()) {
+        if (quantity < 0 ||
+                quantity + item.getDonatedQuantity() > item.getQuantity()) {
             throw new IllegalArgumentException(
-                    "Wasted quantity must be between 0 and total quantity");
+                    "Invalid wasted quantity");
         }
 
         item.setWastedQuantity(quantity);
+
         return repository.save(item);
     }
 
     // Update donated quantity
     public FoodItem updateDonatedQuantity(Long id, double quantity) {
+
         FoodItem item = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Food item not found"));
 
-        if (quantity < 0 || quantity > item.getQuantity()) {
+        if (quantity < 0 ||
+                quantity + item.getWastedQuantity() > item.getQuantity()) {
             throw new IllegalArgumentException(
-                    "Donated quantity must be between 0 and total quantity");
+                    "Invalid donated quantity");
         }
 
         item.setDonatedQuantity(quantity);
+
         return repository.save(item);
     }
 
     // Calculate expiry status
     public String getExpiryStatus(FoodItem item) {
+
         if (item.getExpiryDate() == null) {
             return "UNKNOWN";
         }
@@ -116,6 +171,7 @@ public class FoodItemService {
 
     // Get expiry status by ID
     public String getExpiryStatus(Long id) {
+
         FoodItem item = repository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Food item not found"));
@@ -125,9 +181,11 @@ public class FoodItemService {
 
     // Get expired and expiring-soon items
     public List<FoodItem> getItemsNeedingAttention() {
+
         return repository.findAll().stream()
                 .filter(item -> {
                     String status = getExpiryStatus(item);
+
                     return status.equals("EXPIRED")
                             || status.equals("EXPIRING_SOON");
                 })
@@ -136,6 +194,7 @@ public class FoodItemService {
 
     // Generate expiry reminder
     public String getExpiryReminder(FoodItem item) {
+
         if (item.getExpiryDate() == null) {
             return "Expiry date is not available for "
                     + item.getName() + ".";
