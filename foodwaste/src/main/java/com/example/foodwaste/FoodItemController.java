@@ -8,7 +8,7 @@ import java.util.List;
 @RequestMapping("/api/items")
 @CrossOrigin(origins = {
         "http://localhost:5173",
-        "https://YOUR-VERCEL-DOMAIN.vercel.app"
+        "https://pantry-ledger-qs61.vercel.app"
 })
 public class FoodItemController {
 
